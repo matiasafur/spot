@@ -72,7 +72,7 @@ class SpotApp(App):
         Binding("p", "previous", "prev"),
         Binding("plus,equals_sign", "volume(5)", "vol+"),
         Binding("minus", "volume(-5)", "vol-"),
-        Binding("period", "seek(10)", "+10s"),
+        Binding("full_stop", "seek(10)", "+10s"),   # Textual calls "." full_stop
         Binding("comma", "seek(-10)", "-10s"),
         Binding("s", "shuffle", "shuffle"),
         Binding("r", "repeat", "repeat"),
