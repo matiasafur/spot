@@ -96,7 +96,7 @@ class Library(OptionList):
             self.items[key] = item
             opts.append(Option(label, id=key))
 
-        add(Item("liked", "Liked Songs", uri="liked"), Text("♥ Liked Songs", style="bold"))
+        add(Item("liked", "Liked Songs", uri="liked"), Text("♥  Liked Songs", style="bold"))
         for title, group in (("PLAYLISTS", playlists), ("ALBUMS", albums), ("ARTISTS", artists)):
             if not group:
                 continue
@@ -240,12 +240,27 @@ class Lyrics(VerticalScroll, can_focus=True):
 class Queue(OptionList):
     BINDINGS = VIM_LIST
 
+    def __init__(self, **kw) -> None:
+        super().__init__(**kw)
+        self.tracks: list[dict] = []
+        self._label_width = 0
+
+    def label_width(self) -> int:
+        return max(self.content_size.width - 2, 10)   # room for the scrollbar
+
+    def on_resize(self) -> None:
+        # the queue usually loads before the pane has its final size
+        if self.label_width() != self._label_width:
+            self.set_queue(self.tracks)
+
     def set_queue(self, tracks: list[dict]) -> None:
+        self.tracks = tracks
+        self._label_width = width = self.label_width()
+        keep = self.highlighted
         self.clear_options()
         if not tracks:
             self.add_option(Option(Text("Queue is empty", style="dim"), disabled=True))
             return
-        width = max(self.size.width - 6, 10)
         for i, t in enumerate(tracks[:50]):
             label = Text(no_wrap=True, overflow="ellipsis")
             label.append(clean(t.get("name", "")))
@@ -254,3 +269,5 @@ class Queue(OptionList):
                 label.append(f"  {artists}", style="dim")
             label.truncate(width, overflow="ellipsis")
             self.add_option(Option(label, id=f"q{i}"))
+        if keep is not None and keep < self.option_count:
+            self.highlighted = keep

@@ -177,7 +177,8 @@ class SpotApp(App):
             self.query_one(f"#{pid}").display = pid in vis
         side = self.query_one("#side")
         side.display = "lyrics" in vis or "queue" in vis
-        side.styles.width = "1fr" if self.solo in ("lyrics", "queue") else 38
+        # lyrics + queue: ~20% of the window, between 34 and 52 columns
+        side.styles.width = "1fr" if self.solo in ("lyrics", "queue") else max(34, min(52, int(w * 0.20)))
         # library: ~22% of the window, between 30 and 48 columns
         self.query_one("#library").styles.width = "1fr" if self.solo == "library" else max(30, min(48, int(w * 0.22)))
         np, items = self.query_one("#nowplaying"), self.query_one("#items")
