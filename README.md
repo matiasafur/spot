@@ -4,6 +4,8 @@ Spotify in the terminal, with the look of a classic MP3 player: the album cover
 drawn with text characters, track info, progress, your library, search, queue
 and synced lyrics.
 
+![spot next to cava and Neovim in a Hyprland session](docs/screenshot.png)
+
 spot is a terminal UI built with [Textual](https://textual.textualize.io/). It
 does not play audio itself: it drives the **official Spotify desktop app**,
 which it can start hidden in the background, and reads what is playing through
@@ -134,6 +136,8 @@ file changes, so a theme switcher script can write it. Hex colors without `#`:
 ```
 
 Without the file spot uses Kanagawa colors.
+
+![spot with another color theme](docs/screenshot-theme.png)
 
 ### Hyprland
 
