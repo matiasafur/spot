@@ -118,6 +118,7 @@ quit. Quitting with `q` pauses the music.
 | `j` `k` / `↓` `↑` | Move in a list |
 | `h` `l` / `Tab` | Switch pane |
 | `1` `2` `3` `4` | Library / Tracks / Lyrics / Queue (shown alone if it does not fit) |
+| `Shift`+`1`…`4` | Hide / show Library, Tracks, Lyrics or Queue (saved in the config) |
 | `0` | Player only on/off |
 | `c` | Next cover style |
 | `q` | Quit |
@@ -137,6 +138,7 @@ quit. Quitting with `q` pauses the music.
 ```toml
 client_id = "your-client-id"
 cover_style = "halfblocks"   # halfblocks | pixels | ascii | ascii-color | braille | braille-color
+hidden_panes = ["lyrics"]    # panes hidden with Shift+1..4: library, items, lyrics, queue
 ```
 
 Changes apply while ttyamp is running.

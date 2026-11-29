@@ -85,8 +85,14 @@ class TtyampApp(App):
         Binding("2", "pane('items')", show=False),
         Binding("3", "pane('lyrics')", show=False),
         Binding("4", "pane('queue')", show=False),
+        # Shift+1..4 hide / show a pane (US and Latin American layouts)
+        Binding("exclamation_mark", "toggle_pane('library')", show=False),
+        Binding("at,quotation_mark", "toggle_pane('items')", show=False),
+        Binding("number_sign", "toggle_pane('lyrics')", show=False),
+        Binding("dollar_sign", "toggle_pane('queue')", show=False),
         Binding("tab,l", "cycle(1)", show=False),
         Binding("shift+tab,h", "cycle(-1)", show=False),
+        Binding("escape", "back", show=False),   # back from a pane shown alone, in any pane
         Binding("q", "quit_spot", "quit"),
     ]
 
@@ -129,7 +135,7 @@ class TtyampApp(App):
 
     def hints(self) -> Text:
         t = Text()
-        for key, label in [("space", "play"), ("n/p", "next/prev"), ("/", "search"), ("1-4", "panes"), ("0", "player"),
+        for key, label in [("space", "play"), ("n/p", "next/prev"), ("/", "search"), ("1-4", "panes"), ("⇧1-4", "hide"), ("0", "player"),
                            ("i", "info"), ("o", "album"), ("a", "queue"), ("f", "like"), ("s/r", "shuffle/repeat"), ("q", "quit")]:
             t.append(key, "bold")
             t.append(f" {label}  ")
@@ -159,10 +165,29 @@ class TtyampApp(App):
             return ["nowplaying"]
         w, h = getattr(self, "_dims", (self.size.width, self.size.height))
         if w > WIDE:
-            return ["library", "nowplaying", "items", "lyrics", "queue"]
-        if h >= STACK_MIN_HEIGHT:          # tall enough: tracks go below the player
-            return ["nowplaying", "items"]
-        return ["nowplaying"]              # short: the player gets the whole window
+            panes = ["library", "nowplaying", "items", "lyrics", "queue"]
+        elif h >= STACK_MIN_HEIGHT:        # tall enough: tracks go below the player
+            panes = ["nowplaying", "items"]
+        else:
+            panes = ["nowplaying"]         # short: the player gets the whole window
+        return [p for p in panes if p not in self.hidden_panes()]
+
+    def hidden_panes(self) -> set[str]:
+        return {p for p in self.settings.get("hidden_panes", []) if p in ("library", "items", "lyrics", "queue")}
+
+    def action_toggle_pane(self, pid: str) -> None:
+        hidden = self.hidden_panes()
+        hidden ^= {pid}
+        self.settings["hidden_panes"] = [p for p in ("library", "items", "lyrics", "queue") if p in hidden]
+        settings.save(self.settings)
+        self.settings_mtime = self._settings_mtime()
+        self.solo = None
+        self.apply_layout()
+        name = PANES[pid][1]
+        self.notify(f"{name} hidden (press {PANES[pid][0]} to peek, Shift+{PANES[pid][0]} to show)" if pid in hidden
+                    else f"{name} shown", timeout=3)
+        if pid == "queue" and pid not in hidden:
+            self.refresh_queue()
 
     def stacked(self) -> bool:
         w, _ = getattr(self, "_dims", (self.size.width, self.size.height))
@@ -258,6 +283,7 @@ class TtyampApp(App):
             self.settings_mtime = m
             self.settings = settings.load()
             self.apply_settings()
+            self.apply_layout()
 
     @staticmethod
     def _settings_mtime() -> float:

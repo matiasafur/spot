@@ -94,6 +94,7 @@ Vim + arrows, both always work.
 | `i` | Details: cover, info and actions (Enter opens it for tracks in search results) |
 | `o` | Go to the album of the selected / current track |
 | `1` `2` `3` `4` | Library / Tracks / Lyrics / Queue (shown alone if it does not fit) |
+| `Shift`+`1`…`4` | Hide / show a pane (`hidden_panes` in config.toml); a hidden pane still opens alone with its number |
 | `0` | Player only on/off |
 | `c` | Next cover style |
 | `Backspace` `Esc` | Back |
