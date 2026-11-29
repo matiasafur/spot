@@ -51,7 +51,7 @@ class TtyampApp(App):
         background: $background; height: 1fr;
     }
     #panes > *:focus-within, #side > *:focus-within, #panes > *:focus { border: solid $primary; border-title-color: $primary; }
-    #side { border: none; padding: 0; }
+    #panes > #side, #panes > #side:focus-within { border: none; padding: 0; }   /* just groups lyrics + queue */
     #tracks { height: 1fr; }
     #library { width: 28; }
     #side { width: 38; }
