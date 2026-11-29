@@ -1,22 +1,40 @@
 # spot
 
-Spotify in the terminal, with the look of a classic MP3 player: the album cover
-drawn with text characters, track info, progress, your library, search, queue
-and synced lyrics.
+**A Spotify TUI that actually plays.** Text-art album covers, synced lyrics and
+the look of a classic MP3 player, with the official Spotify app as a hidden
+audio backend.
 
 ![spot next to cava and Neovim in a Hyprland session](docs/screenshot.png)
 
+## Why spot
+
+- **It plays when librespot clients don't.** ncspot, spotify-player and most
+  terminal clients play audio through librespot, and Spotify refuses audio keys
+  to librespot for some accounts (`error audio key 0x0001`): the UI works but
+  nothing plays. spot leaves playback to the official desktop app, so it works
+  for every Premium account the desktop app works for.
+- **It looks like a music player, not a spreadsheet.** The album cover is drawn
+  with text in six styles, next to a classic MP3-player panel with the track,
+  progress and position in the album or playlist.
+- **It fits your terminal and your desktop.** Vim keys, a layout that adapts
+  from a quarter of the screen to five panes, and colors that follow your theme.
+  Any true-color terminal works (Alacritty, kitty, foot, WezTerm, Ghostty…);
+  Hyprland is optional.
+
+### How it works
+
 spot is a terminal UI built with [Textual](https://textual.textualize.io/). It
-does not play audio itself: it drives the **official Spotify desktop app**,
-which it can start hidden in the background, and reads what is playing through
-MPRIS (D-Bus). Browsing, search and the library go through the Spotify Web API.
+does not play audio itself: it starts the official Spotify app hidden in the
+background (or uses the one already open), reads what is playing through MPRIS
+(D-Bus) and browses your library and the catalog through the Spotify Web API.
 
-## Why not librespot?
+### Trade-offs
 
-Clients such as ncspot or spotify-player play audio with librespot. Spotify
-refuses audio keys to librespot for some accounts (`error audio key 0x0001`),
-and then nothing plays. spot leaves playback to the official app, so it works
-for every Premium account the desktop app works for.
+- The official Spotify app has to run (hidden). spot itself is light, the
+  desktop app is not: if you want a single small binary, librespot clients are
+  lighter, as long as they work for your account.
+- Spotify Premium is required, like every third-party client.
+- Linux only (MPRIS over D-Bus).
 
 ## Features
 
