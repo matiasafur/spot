@@ -4,6 +4,8 @@
 the look of a classic MP3 player, with the official Spotify app as a hidden
 audio backend.
 
+![ttyamp next to cava and Neovim in a Hyprland session](docs/screenshot.png)
+
 
 ## Why ttyamp
 
@@ -125,6 +127,8 @@ quit. Quitting with `q` pauses the music.
 
 ### Layout
 
+![ttyamp on a full screen: player, album page, synced lyrics and queue](docs/screenshot-full.png)
+
 | Terminal size | Panes |
 |---|---|
 | more than 140 columns | Library, player, tracks, lyrics and queue |
@@ -155,6 +159,8 @@ file changes, so a theme switcher script can write it. Hex colors without `#`:
 ```
 
 Without the file ttyamp uses Kanagawa colors.
+
+![ttyamp with another color theme and the queue hidden](docs/screenshot-theme.png)
 
 
 ### Hyprland
