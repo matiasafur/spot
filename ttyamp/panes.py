@@ -8,8 +8,8 @@ from textual.containers import VerticalScroll
 from textual.widgets import DataTable, OptionList, Static
 from textual.widgets.option_list import Option
 
-from spot.nowplaying import fmt_time
-from spot.textfit import clean
+from ttyamp.nowplaying import fmt_time
+from ttyamp.textfit import clean
 
 VIM_LIST = [
     Binding("j", "cursor_down", show=False),

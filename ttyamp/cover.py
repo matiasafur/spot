@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 from rich.style import Style
 from rich.text import Text
 
-from spot.config import COVER_CACHE
+from ttyamp.config import COVER_CACHE
 
 
 async def fetch(url: str, client: httpx.AsyncClient) -> Image.Image | None:

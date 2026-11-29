@@ -3,8 +3,8 @@
 from rich.text import Text
 from textual.widget import Widget
 
-from spot import cover
-from spot.textfit import clean
+from ttyamp import cover
+from ttyamp.textfit import clean
 
 
 class PageHeader(Widget):

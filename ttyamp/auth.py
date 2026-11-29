@@ -14,10 +14,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import httpx
 
-from spot import settings
-from spot.config import REDIRECT_URI, SCOPES, SPOTIFY_PLAYER_CACHE, TOKEN_FILE
+from ttyamp import settings
+from ttyamp.config import REDIRECT_URI, SCOPES, SPOTIFY_PLAYER_CACHE, TOKEN_FILE
 
-SETUP_HELP = f"""spot needs your own Spotify app (free, takes a minute):
+SETUP_HELP = f"""ttyamp needs your own Spotify app (free, takes a minute):
 
   1. Open https://developer.spotify.com/dashboard and click "Create app".
   2. Redirect URI: {REDIRECT_URI}   (exactly this)
@@ -26,12 +26,12 @@ SETUP_HELP = f"""spot needs your own Spotify app (free, takes a minute):
 
        client_id = "your-client-id"
 
-     (or set the SPOT_CLIENT_ID environment variable)
+     (or set the TTYAMP_CLIENT_ID environment variable)
 """
 
 
 def client_id() -> str:
-    cid = os.environ.get("SPOT_CLIENT_ID") or settings.load().get("client_id", "")
+    cid = os.environ.get("TTYAMP_CLIENT_ID") or settings.load().get("client_id", "")
     if not cid:
         raise SystemExit(SETUP_HELP)
     return cid
@@ -114,7 +114,7 @@ def login() -> dict:
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.end_headers()
-            msg = "spot: logged in, you can close this tab." if "code" in result else "spot: login failed."
+            msg = "ttyamp: logged in, you can close this tab." if "code" in result else "ttyamp: login failed."
             self.wfile.write(msg.encode())
 
         def log_message(self, *args):

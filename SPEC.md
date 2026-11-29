@@ -1,4 +1,4 @@
-# spot — Spotify in the terminal
+# ttyamp — Spotify in the terminal
 
 Terminal UI for Spotify with the look and feel of the rest of the desktop
 (Omarchy-style Hyprland, colors from `theme-set`).
@@ -15,14 +15,14 @@ and the Web API `/me/player` state is frozen for the desktop device. So:
 | Now playing, progress, play/pause/next/prev, volume, shuffle, repeat | MPRIS over D-Bus from the official app |
 | Search, library, playlists, albums, queue, start playback, like | Spotify Web API (your own app client ID from `config.toml`, PKCE, no secret) |
 | Lyrics (synced when available) | LRCLIB (lrclib.net) |
-| Position in album/playlist (`Track 3/12`) | Context remembered by spot when it starts playback + track list from the Web API |
+| Position in album/playlist (`Track 3/12`) | Context remembered by ttyamp when it starts playback + track list from the Web API |
 
 Never read playback state from Web API `/me/player`.
 
 - Language: Python + Textual.
-- Command: `spot` (replaces the current wrapper; SUPER+M keeps working).
-- Lifecycle: `spot` starts the hidden app if needed, connects it as the playback
-  device and closes it on quit if spot started it (same as the current wrapper).
+- Command: `ttyamp` (replaces the current wrapper; SUPER+M keeps working).
+- Lifecycle: `ttyamp` starts the hidden app if needed, connects it as the playback
+  device and closes it on quit if ttyamp started it (same as the current wrapper).
 
 ## Layout
 
@@ -52,7 +52,7 @@ Panes that do not fit stay reachable as overlays with their key.
 
 ## Cover styles
 
-Set `cover_style` in `~/.config/spot/config.toml`, or press `c` to cycle
+Set `cover_style` in `~/.config/ttyamp/config.toml`, or press `c` to cycle
 (the choice is saved there; hand edits apply live):
 
 | Style | Look |
@@ -98,7 +98,7 @@ Vim + arrows, both always work.
 | `c` | Next cover style |
 | `Backspace` `Esc` | Back |
 | `q` | Quit |
-| `SUPER+M` | Open spot, or close it if open (`spot-toggle` in dotfiles) |
+| `SUPER+M` | Open ttyamp, or close it if open (`ttyamp-toggle` in dotfiles) |
 
 ## Features — v1
 
@@ -114,14 +114,14 @@ are not available (they can still be played); liking uses `/me/library`.
 ## Install
 
 ```
-git clone git@github.com:matiasafur/spot.git ~/projects/spot
-cd ~/projects/spot && python3 -m venv .venv && .venv/bin/pip install -e .
-ln -sf ~/projects/spot/.venv/bin/spot ~/.local/bin/spot
+git clone git@github.com:matiasafur/ttyamp.git ~/projects/ttyamp
+cd ~/projects/ttyamp && python3 -m venv .venv && .venv/bin/pip install -e .
+ln -sf ~/projects/ttyamp/.venv/bin/ttyamp ~/.local/bin/ttyamp
 ```
 
 ## Quit
 
-`q` stops the music: closes the hidden app if spot started it.
+`q` stops the music: closes the hidden app if ttyamp started it.
 
 ## Open questions
 

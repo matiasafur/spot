@@ -15,7 +15,7 @@ async def fetch(client: httpx.AsyncClient, title: str, artist: str, album: str,
         r = await client.get(LRCLIB, timeout=15, params={
             "track_name": title, "artist_name": artist, "album_name": album,
             "duration": int(round(duration)),
-        }, headers={"User-Agent": "spot (terminal Spotify client)"})
+        }, headers={"User-Agent": "ttyamp (terminal Spotify client)"})
         if r.status_code != 200:
             return [], ""
         data = r.json()

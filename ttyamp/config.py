@@ -17,13 +17,13 @@ SCOPES = " ".join([
 ])
 
 _home = Path.home()
-CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", _home / ".config")) / "spot"
-STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", _home / ".local/state")) / "spot"
-CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", _home / ".cache")) / "spot"
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", _home / ".config")) / "ttyamp"
+STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", _home / ".local/state")) / "ttyamp"
+CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", _home / ".cache")) / "ttyamp"
 
 TOKEN_FILE = STATE_DIR / "token.json"
-PID_FILE = STATE_DIR / "spot.pid"
-LAST_CONTEXT = STATE_DIR / "last_context.json"   # what spot last started playing
+PID_FILE = STATE_DIR / "ttyamp.pid"
+LAST_CONTEXT = STATE_DIR / "last_context.json"   # what ttyamp last started playing
 THEME_FILE = CONFIG_DIR / "theme.json"   # written by theme-set
 COVER_CACHE = CACHE_DIR / "covers"
 

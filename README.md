@@ -1,17 +1,16 @@
-# spot
+# ttyamp
 
 **A Spotify TUI that actually plays.** Text-art album covers, synced lyrics and
 the look of a classic MP3 player, with the official Spotify app as a hidden
 audio backend.
 
-![spot next to cava and Neovim in a Hyprland session](docs/screenshot.png)
 
-## Why spot
+## Why ttyamp
 
 - **It plays when librespot clients don't.** ncspot, spotify-player and most
   terminal clients play audio through librespot, and Spotify refuses audio keys
   to librespot for some accounts (`error audio key 0x0001`): the UI works but
-  nothing plays. spot leaves playback to the official desktop app, so it works
+  nothing plays. ttyamp leaves playback to the official desktop app, so it works
   for every Premium account the desktop app works for.
 - **It looks like a music player, not a spreadsheet.** The album cover is drawn
   with text in six styles, next to a classic MP3-player panel with the track,
@@ -23,14 +22,14 @@ audio backend.
 
 ### How it works
 
-spot is a terminal UI built with [Textual](https://textual.textualize.io/). It
+ttyamp is a terminal UI built with [Textual](https://textual.textualize.io/). It
 does not play audio itself: it starts the official Spotify app hidden in the
 background (or uses the one already open), reads what is playing through MPRIS
 (D-Bus) and browses your library and the catalog through the Spotify Web API.
 
 ### Trade-offs
 
-- The official Spotify app has to run (hidden). spot itself is light, the
+- The official Spotify app has to run (hidden). ttyamp itself is light, the
   desktop app is not: if you want a single small binary, librespot clients are
   lighter, as long as they work for your account.
 - Spotify Premium is required, like every third-party client.
@@ -63,32 +62,32 @@ background (or uses the one already open), reads what is playing through MPRIS
 ## Install
 
 ```sh
-git clone https://github.com/matiasafur/spot.git
-cd spot
+git clone https://github.com/matiasafur/ttyamp.git
+cd ttyamp
 python3 -m venv .venv
 .venv/bin/pip install -e .
-ln -s "$PWD/.venv/bin/spot" ~/.local/bin/spot
+ln -s "$PWD/.venv/bin/ttyamp" ~/.local/bin/ttyamp
 ```
 
 ## Set up your Spotify app
 
-spot uses your own Spotify app to talk to the Web API (free, no client secret
+ttyamp uses your own Spotify app to talk to the Web API (free, no client secret
 needed):
 
 1. Open the [Spotify developer dashboard](https://developer.spotify.com/dashboard)
    and click **Create app**.
 2. Set the redirect URI to `http://127.0.0.1:8989/login` (exactly this) and
    select **Web API**.
-3. Copy the app's **Client ID** into `~/.config/spot/config.toml`:
+3. Copy the app's **Client ID** into `~/.config/ttyamp/config.toml`:
 
    ```toml
    client_id = "your-client-id"
    ```
 
-   or set the `SPOT_CLIENT_ID` environment variable.
+   or set the `TTYAMP_CLIENT_ID` environment variable.
 
-The first time you run `spot` it opens your browser to log in. The token is
-stored in `~/.local/state/spot/token.json`.
+The first time you run `ttyamp` it opens your browser to log in. The token is
+stored in `~/.local/state/ttyamp/token.json`.
 
 Apps in development mode only work for the Spotify accounts you add in the
 dashboard (**User Management**); your own account works out of the box.
@@ -96,10 +95,10 @@ dashboard (**User Management**); your own account works out of the box.
 ## Usage
 
 ```sh
-spot
+ttyamp
 ```
 
-If the Spotify app is not running, spot starts it and closes it again when you
+If the Spotify app is not running, ttyamp starts it and closes it again when you
 quit. Quitting with `q` pauses the music.
 
 | Key | Action |
@@ -133,18 +132,18 @@ quit. Quitting with `q` pauses the music.
 
 ## Configuration
 
-`~/.config/spot/config.toml`:
+`~/.config/ttyamp/config.toml`:
 
 ```toml
 client_id = "your-client-id"
 cover_style = "halfblocks"   # halfblocks | pixels | ascii | ascii-color | braille | braille-color
 ```
 
-Changes apply while spot is running.
+Changes apply while ttyamp is running.
 
 ### Colors
 
-spot reads its colors from `~/.config/spot/theme.json` and reloads them when the
+ttyamp reads its colors from `~/.config/ttyamp/theme.json` and reloads them when the
 file changes, so a theme switcher script can write it. Hex colors without `#`:
 
 ```json
@@ -153,13 +152,12 @@ file changes, so a theme switcher script can write it. Hex colors without `#`:
  "yellow": "e6c384", "red": "e46876", "sel": "2d4f67"}
 ```
 
-Without the file spot uses Kanagawa colors.
+Without the file ttyamp uses Kanagawa colors.
 
-![spot with another color theme](docs/screenshot-theme.png)
 
 ### Hyprland
 
-spot moves the Spotify window to the `special:spotify` workspace. To keep it
+ttyamp moves the Spotify window to the `special:spotify` workspace. To keep it
 from ever showing up or taking the focus, add to your Hyprland config:
 
 ```ini
@@ -168,10 +166,10 @@ windowrule = match:class ^(Spotify)$, no_initial_focus on
 windowrule = match:class ^(Spotify)$, suppress_event activate activatefocus fullscreen maximize
 ```
 
-On other desktops spot still works; the Spotify window just stays wherever it opens.
+On other desktops ttyamp still works; the Spotify window just stays wherever it opens.
 
-A script that toggles spot from a key binding can use the PID in
-`~/.local/state/spot/spot.pid`: sending `SIGTERM` makes spot quit cleanly.
+A script that toggles ttyamp from a key binding can use the PID in
+`~/.local/state/ttyamp/ttyamp.pid`: sending `SIGTERM` makes ttyamp quit cleanly.
 
 ## Limitations
 
@@ -179,7 +177,7 @@ These come from the Spotify Web API for apps in development mode:
 
 - The track list of playlists you do not own is not available. They still play,
   and the player shows what is playing.
-- An artist's top tracks endpoint is blocked; spot finds popular tracks with a
+- An artist's top tracks endpoint is blocked; ttyamp finds popular tracks with a
   search instead. Artist albums can only be fetched 10 at a time.
 - The Web API player state is not used: it can be stale for the desktop app.
   Everything about the current track comes from MPRIS.

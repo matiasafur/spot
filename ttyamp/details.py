@@ -7,10 +7,10 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Static
 
-from spot import cover
-from spot.nowplaying import fmt_time
-from spot.panes import Item
-from spot.textfit import clean
+from ttyamp import cover
+from ttyamp.nowplaying import fmt_time
+from ttyamp.panes import Item
+from ttyamp.textfit import clean
 
 COVER_COLS = 32
 

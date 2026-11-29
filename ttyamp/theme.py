@@ -1,10 +1,10 @@
-"""Colors from theme-set (~/.config/spot/theme.json), as a Textual theme."""
+"""Colors from theme-set (~/.config/ttyamp/theme.json), as a Textual theme."""
 
 import json
 
 from textual.theme import Theme
 
-from spot.config import THEME_FILE
+from ttyamp.config import THEME_FILE
 
 # Kanagawa, used until theme-set writes theme.json
 DEFAULT = {
@@ -31,7 +31,7 @@ def mtime() -> float:
 def to_textual(c: dict) -> Theme:
     h = lambda k: "#" + c[k].lstrip("#")
     return Theme(
-        name="spot",
+        name="ttyamp",
         primary=h("a1"),
         secondary=h("a2"),
         accent=h("a1"),

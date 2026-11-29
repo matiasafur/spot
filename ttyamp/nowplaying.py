@@ -3,9 +3,9 @@
 from rich.text import Text
 from textual.widget import Widget
 
-from spot import cover, theme
-from spot.mpris import State
-from spot.textfit import clean
+from ttyamp import cover, theme
+from ttyamp.mpris import State
+from ttyamp.textfit import clean
 
 
 def fmt_time(s: float) -> str:

@@ -1,4 +1,4 @@
-"""spot — Textual app."""
+"""ttyamp — Textual app."""
 
 import asyncio
 import json
@@ -14,15 +14,15 @@ from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Input, OptionList, Static
 
-from spot import backend, cover, lyrics, settings, theme
-from spot.api import Api, SpotifyError
-from spot.details import Details, image_url
-from spot.pagehead import PageHeader
-from spot.textfit import clean
-from spot.config import LAST_CONTEXT, PID_FILE
-from spot.mpris import Mpris
-from spot.nowplaying import NowPlaying, fmt_time
-from spot.panes import (Item, Items, Library, Lyrics, Queue, album_item, artist_item,
+from ttyamp import backend, cover, lyrics, settings, theme
+from ttyamp.api import Api, SpotifyError
+from ttyamp.details import Details, image_url
+from ttyamp.pagehead import PageHeader
+from ttyamp.textfit import clean
+from ttyamp.config import LAST_CONTEXT, PID_FILE
+from ttyamp.mpris import Mpris
+from ttyamp.nowplaying import NowPlaying, fmt_time
+from ttyamp.panes import (Item, Items, Library, Lyrics, Queue, album_item, artist_item,
                         playlist_item, track_item)
 
 WIDE = 140             # columns: above this, all panes side by side
@@ -34,7 +34,7 @@ PANES = {
     "items": ("2", "Tracks"),
     "lyrics": ("3", "Lyrics"),
     "queue": ("4", "Queue"),
-    "nowplaying": ("0", "spot"),
+    "nowplaying": ("0", "ttyamp"),
 }
 
 
@@ -42,7 +42,7 @@ class KeyHints(Static):
     DEFAULT_CSS = "KeyHints { height: 1; padding: 0 1; color: $muted; }"
 
 
-class SpotApp(App):
+class TtyampApp(App):
     CSS = """
     Screen { background: $background; }
     #panes { height: 1fr; }
@@ -102,12 +102,12 @@ class SpotApp(App):
         self.player_only = False              # 0 toggles: hide every pane but the player
         self.view: dict = {}                  # what Items shows
         self.history: list[dict] = []         # previous views, for back
-        self.play_context: dict = {}          # {"name", "uris"} of what spot started
+        self.play_context: dict = {}          # {"name", "uris"} of what ttyamp started
         self.theme_mtime = theme.mtime()
         self.settings = settings.load()
         self.settings_mtime = self._settings_mtime()
         self.register_theme(theme.to_textual(theme.load()))
-        self.theme = "spot"
+        self.theme = "ttyamp"
 
     def get_theme_variable_defaults(self) -> dict[str, str]:
         c = theme.load()
@@ -244,7 +244,7 @@ class SpotApp(App):
         self.np.pal = colors
         self.query_one(Lyrics).accent = "#" + colors["a1"]
         self.register_theme(theme.to_textual(colors))
-        self.theme = "spot"
+        self.theme = "ttyamp"
         self.refresh_css()
         self.np.refresh()
 
@@ -382,7 +382,7 @@ class SpotApp(App):
 
     @work(exclusive=True, group="initial")
     async def initial_view(self) -> None:
-        """At startup show where the current track comes from: the list spot last
+        """At startup show where the current track comes from: the list ttyamp last
         played it from if it is still in it, else its album, else Liked Songs."""
         for _ in range(16):
             if self.current_track:
@@ -726,7 +726,7 @@ class SpotApp(App):
 def main() -> None:
     api = Api()   # logs in on first run, before the TUI takes the terminal
     PID_FILE.write_text(str(os.getpid()))
-    app = SpotApp(api)
+    app = TtyampApp(api)
     try:
         app.run()
     finally:

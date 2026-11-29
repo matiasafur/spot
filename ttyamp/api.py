@@ -1,7 +1,7 @@
 """Spotify Web API client.
 
 Never read playback state from /me/player here: for this account it is frozen.
-Playback state comes from MPRIS (spot.mpris). The Web API is used for browsing,
+Playback state comes from MPRIS (ttyamp.mpris). The Web API is used for browsing,
 starting playback and the library.
 """
 
@@ -10,7 +10,7 @@ import time
 
 import httpx
 
-from spot import auth
+from ttyamp import auth
 
 API = "https://api.spotify.com/v1"
 

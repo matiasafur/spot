@@ -1,5 +1,5 @@
 [project]
-name = "spot"
+name = "ttyamp"
 version = "0.1.0"
 description = "Spotify in the terminal: a TUI that drives the official Spotify app"
 readme = "README.md"
@@ -13,11 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-spot = "spot.app:main"
+ttyamp = "ttyamp.app:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["spot"]
+packages = ["ttyamp"]
