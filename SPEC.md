@@ -97,6 +97,7 @@ Vim + arrows, both always work.
 | `Shift`+`1`…`4` | Hide / show a pane (`hidden_panes` in config.toml); a hidden pane still opens alone with its number |
 | `0` | Player only on/off |
 | `c` | Next cover style |
+| `R` | Reload the library |
 | `Backspace` `Esc` | Back |
 | `q` | Quit |
 | `SUPER+M` | Open ttyamp, or close it if open (`ttyamp-toggle` in dotfiles) |

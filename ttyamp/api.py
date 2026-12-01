@@ -35,14 +35,30 @@ class Api:
                 self.token = await asyncio.to_thread(auth.refresh, self.token)
         return {"Authorization": f"Bearer {self.token['access_token']}"}
 
+    RETRY_DELAYS = (0.5, 1.5, 3.0)   # for Spotify 5xx errors and network hiccups
+
     async def request(self, method: str, path: str, **kw) -> dict | None:
-        for _ in range(4):
-            r = await self.client.request(method, path, headers=await self._auth_header(), **kw)
+        server_errors = 0
+        for _ in range(8):
+            try:
+                r = await self.client.request(method, path, headers=await self._auth_header(), **kw)
+            except httpx.TransportError:
+                if server_errors >= len(self.RETRY_DELAYS):
+                    raise SpotifyError("Could not reach Spotify, check your connection")
+                await asyncio.sleep(self.RETRY_DELAYS[server_errors])
+                server_errors += 1
+                continue
             if r.status_code == 429:
                 await asyncio.sleep(min(int(r.headers.get("Retry-After", "2")), 30))
                 continue
             if r.status_code == 401:
                 self.token["expires_at"] = 0
+                continue
+            if r.status_code >= 500:              # Spotify having trouble: usually gone in seconds
+                if server_errors >= len(self.RETRY_DELAYS):
+                    raise SpotifyError(f"Spotify is not responding ({r.status_code}), try again in a moment")
+                await asyncio.sleep(self.RETRY_DELAYS[server_errors])
+                server_errors += 1
                 continue
             if r.status_code >= 400:
                 try:

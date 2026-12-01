@@ -108,6 +108,13 @@ class Library(OptionList):
         self.add_options(opts)
         self.highlighted = 0
 
+    def set_message(self, message: str) -> None:
+        """Shown instead of the library while it cannot be loaded."""
+        self.groups = None
+        self.items.clear()
+        self.clear_options()
+        self.add_option(Option(Text(message, style="dim"), disabled=True))
+
     def selected_item(self) -> Item | None:
         if self.highlighted is None:
             return None

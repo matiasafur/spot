@@ -101,7 +101,9 @@ ttyamp
 ```
 
 If the Spotify app is not running, ttyamp starts it and closes it again when you
-quit. Quitting with `q` pauses the music.
+quit. Quitting with `q` pauses the music. Running `ttyamp` while it is already
+open brings the open one to the front. Messages show up in the bottom line, and
+when Spotify has a hiccup (5xx errors) ttyamp retries on its own.
 
 | Key | Action |
 |---|---|
@@ -123,6 +125,7 @@ quit. Quitting with `q` pauses the music.
 | `Shift`+`1`…`4` | Hide / show Library, Tracks, Lyrics or Queue (saved in the config) |
 | `0` | Player only on/off |
 | `c` | Next cover style |
+| `R` | Reload the library |
 | `q` | Quit |
 
 ### Layout

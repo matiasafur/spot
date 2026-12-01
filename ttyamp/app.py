@@ -39,7 +39,29 @@ PANES = {
 
 
 class KeyHints(Static):
+    """Bottom line: key hints, replaced for a few seconds by notifications."""
     DEFAULT_CSS = "KeyHints { height: 1; padding: 0 1; color: $muted; }"
+
+    ICONS = {"information": ("●", "a1"), "warning": ("!", "yellow"), "error": ("✗", "red")}
+
+    def __init__(self, hints: Text, **kw) -> None:
+        super().__init__(hints, **kw)
+        self.hints = hints
+        self._timer = None
+
+    def show(self, message: str, severity: str, seconds: float, pal: dict) -> None:
+        icon, key = self.ICONS.get(severity, self.ICONS["information"])
+        t = Text(no_wrap=True, overflow="ellipsis")
+        t.append(f"{icon} ", f"bold #{pal[key]}")
+        t.append(str(message), f"#{pal['fg']}" if severity == "information" else f"bold #{pal[key]}")
+        self.update(t)
+        if self._timer:
+            self._timer.stop()
+        self._timer = self.set_timer(seconds, self.restore)
+
+    def restore(self) -> None:
+        self._timer = None
+        self.update(self.hints)
 
 
 class TtyampApp(App):
@@ -79,6 +101,7 @@ class TtyampApp(App):
         Binding("f", "like", "like"),
         Binding("slash", "search", "search"),
         Binding("c", "cycle_cover", "cover style"),
+        Binding("R", "reload", show=False),
         Binding("o", "open_album", "go to album"),
         Binding("0", "pane('nowplaying')", show=False),
         Binding("1", "pane('library')", show=False),
@@ -93,7 +116,7 @@ class TtyampApp(App):
         Binding("tab,l", "cycle(1)", show=False),
         Binding("shift+tab,h", "cycle(-1)", show=False),
         Binding("escape", "back", show=False),   # back from a pane shown alone, in any pane
-        Binding("q", "quit_spot", "quit"),
+        Binding("q", "quit_app", "quit"),
     ]
 
     def __init__(self, api: Api) -> None:
@@ -114,6 +137,15 @@ class TtyampApp(App):
         self.settings_mtime = self._settings_mtime()
         self.register_theme(theme.to_textual(theme.load()))
         self.theme = "ttyamp"
+
+    def notify(self, message, *, title: str = "", severity: str = "information",
+               timeout: float | None = None, markup: bool = True) -> None:
+        """Notifications go to the bottom line instead of floating toasts."""
+        seconds = timeout or {"error": 6, "warning": 5}.get(severity, 3)
+        try:
+            self.query_one(KeyHints).show(message, severity, seconds, theme.load())
+        except Exception:
+            super().notify(message, title=title, severity=severity, timeout=seconds, markup=markup)
 
     def get_theme_variable_defaults(self) -> dict[str, str]:
         c = theme.load()
@@ -149,7 +181,7 @@ class TtyampApp(App):
         self.apply_layout()
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGTERM, signal.SIGHUP):
-            loop.add_signal_handler(sig, lambda: self.call_later(self.action_quit_spot))
+            loop.add_signal_handler(sig, lambda: self.call_later(self.action_quit_app))
         self.set_interval(2, self.watch_theme_file)
         self.set_interval(0.5, self.tick)
         self.startup()
@@ -401,6 +433,10 @@ class TtyampApp(App):
             artists = [artist_item(a) for a in await self.api.my_artists()]
         except SpotifyError as e:
             self.notify(f"Could not load your library: {e}", severity="error")
+            self.query_one(Library).set_message("Could not load your library, retrying… (R to retry now)")
+            self.set_timer(15, self.load_library)
+            if not self.view:
+                self.initial_view()          # the current album does not need the library
             return
         self.query_one(Library).set_library(playlists, albums, artists)
         if not self.view:
@@ -736,7 +772,12 @@ class TtyampApp(App):
         except SpotifyError as e:
             self.notify(str(e), severity="error")
 
-    async def action_quit_spot(self) -> None:
+    def action_reload(self) -> None:
+        """R: load the library again."""
+        self.notify("Reloading library…")
+        self.load_library()
+
+    async def action_quit_app(self) -> None:
         try:
             if self.np.state.playing:
                 await self.mpris.pause()
@@ -749,7 +790,28 @@ class TtyampApp(App):
         self.exit()
 
 
+def already_running() -> int | None:
+    """PID of another ttyamp that is still running, if any."""
+    try:
+        pid = int(PID_FILE.read_text())
+        if pid != os.getpid() and "ttyamp" in open(f"/proc/{pid}/cmdline").read():
+            return pid
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def main() -> None:
+    other = already_running()
+    if other:
+        # one ttyamp at a time: bring the open one to the front instead
+        try:
+            parent = open(f"/proc/{other}/stat").read().split(")")[1].split()[1]
+            subprocess.run(["hyprctl", "dispatch", "focuswindow", f"pid:{parent}"], capture_output=True)
+        except (OSError, IndexError):
+            pass
+        print("ttyamp is already running (focused its window).")
+        return
     api = Api()   # logs in on first run, before the TUI takes the terminal
     PID_FILE.write_text(str(os.getpid()))
     app = TtyampApp(api)
